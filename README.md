@@ -1,5 +1,7 @@
 # Milky Way 3D — Interactive Galactic & Planetary Map
 
+**Live WebGL2 App:** https://n0d3xt-max.github.io/milky-way-3d/
+
 An interactive, real-scale **1:1 parsec WebGL2 / Three.js 3D map of the Milky Way Galaxy**, bridging 100,000 light-years of galactic structure seamlessly down to individual planetary surfaces, moons, asteroid belts, and planetary ring systems using a 64-bit Galactocentric floating-origin architecture.
 
 ## Highlights
