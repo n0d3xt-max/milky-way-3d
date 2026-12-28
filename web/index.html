@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Milky Way 3D — No Man's Sky Edition</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <canvas id="galaxy-canvas"></canvas>
+  <div id="labels-layer"></div>
+  <div id="reticle" class="reticle hidden"></div>
+
+  <!-- Top-left NMS-inspired Header & Search -->
+  <header class="hud-top-left ui-chrome">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>GALACTIC MAP · MILKY WAY</h1>
+        <p id="stats-line">Initializing starfield…</p>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <input
+        id="search-input"
+        type="text"
+        placeholder="Locate star, exoplanet, black hole, pulsar, nebula…"
+        autocomplete="off"
+      />
+      <div id="search-results" class="search-results hidden"></div>
+    </div>
+  </header>
+
+  <!-- Bottom-left View Presets & Atmosphere Layers -->
+  <section class="hud-bottom-left ui-chrome">
+    <div class="control-group">
+      <span class="group-label">JUMP TO</span>
+      <div class="btn-row">
+        <button class="btn active" data-preset="galaxy">Milky Way</button>
+        <button class="btn" data-preset="solar">Solar System</button>
+        <button class="btn" data-preset="center">Galactic Core</button>
+        <button class="btn" data-preset="kepler">Kepler Cone</button>
+      </div>
+    </div>
+    <div class="control-group">
+      <span class="group-label">VISUALS</span>
+      <div class="btn-row">
+        <button class="btn toggle active" data-layer="nebulaClouds">Nebulae</button>
+        <button class="btn toggle active" data-layer="arms">Spiral Arms</button>
+        <button class="btn toggle active" data-layer="grid">Grid</button>
+        <button class="btn toggle active" data-layer="labels">Labels</button>
+        <button class="btn toggle active" data-layer="markers" title="Toggle ring and icon markers while keeping objects">Markers</button>
+        <button class="btn toggle active" data-layer="orbits" title="Toggle planetary, moon, and stellar orbital trajectories">Orbits</button>
+        <button class="btn toggle active" data-layer="habitableZones" title="Toggle circumstellar habitable (green) zones">Habitable Zone</button>
+        <button class="btn" id="btn-nebula-list">Nebula List</button>
+        <button class="btn" id="btn-nebula-lab">Nebula Lab</button>
+        <button class="btn" id="btn-astro-lab">Astro Lab</button>
+      </div>
+    </div>
+    <div class="control-group">
+      <span class="group-label">PHYSICS</span>
+      <div class="btn-row">
+        <button class="btn toggle active" data-layer="zodiacalDust" title="Toggle 3D spherical F-corona &amp; oblate cometary/Poynting–Robertson Zodiacal Light particle cloud">Zodiacal Light</button>
+        <button class="btn toggle" data-layer="eclipticTilt" title="Tilt Solar System ecliptic 60.2° to true North Ecliptic Pole (l=96.4°, b=+29.8°) relative to Milky Way disk">60.2° Ecliptic</button>
+        <button class="btn toggle" data-layer="strictOptical" title="Switch belts from Enhanced / IR telescope visibility to Strict Optical 1/r² flux, tenuous dust τ, and true rock angular scale">Strict Optical</button>
+      </div>
+    </div>
+    <div class="control-group">
+      <span class="group-label">WAVELENGTH</span>
+      <div class="btn-row">
+        <button class="btn active" data-band="0">Optical</button>
+        <button class="btn" data-band="1">Near-IR</button>
+        <button class="btn" data-band="2">Hα / Radio</button>
+        <button class="btn" data-band="3">Gamma-Ray</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom-right Object Type Filter / Legend -->
+  <section class="hud-legend ui-chrome">
+    <div class="legend-title">STELLAR &amp; GALACTIC OBJECTS</div>
+    <div class="legend-grid">
+      <button class="legend-btn active" data-cls="0"><span class="swatch" style="background:#fde68a"></span>Main Sequence</button>
+      <button class="legend-btn active" data-cls="1"><span class="swatch" style="background:#60a5fa"></span>Blue Giants (O/B)</button>
+      <button class="legend-btn active" data-cls="2"><span class="swatch" style="background:#fb923c"></span>Red Giants</button>
+      <button class="legend-btn active" data-cls="3"><span class="swatch" style="background:#f87171"></span>Supergiants</button>
+      <button class="legend-btn active" data-cls="4"><span class="swatch" style="background:#e0f2fe"></span>White Dwarfs</button>
+      <button class="legend-btn active" data-cls="5"><span class="swatch" style="background:#c084fc"></span>Wolf-Rayet</button>
+      <button class="legend-btn active" data-layer="exoplanets"><span class="swatch ring" style="border-color:#38bdf8"></span>Exoplanets (6.4k)</button>
+      <button class="legend-btn active" data-dso="black_hole"><span class="swatch ring" style="border-color:#e879f9"></span>Black Holes</button>
+      <button class="legend-btn active" data-dso="pulsar"><span class="swatch" style="background:#34d399"></span>Pulsars / Magnetars</button>
+      <button class="legend-btn active" data-dso="nebula"><span class="swatch" style="background:#fb7185"></span>Nebulae / SNRs</button>
+      <button class="legend-btn active" data-dso="cluster"><span class="swatch" style="background:#fde047"></span>Star Clusters</button>
+    </div>
+  </section>
+
+  <!-- Right-side Inspector Card -->
+  <aside id="inspector" class="inspector hidden">
+    <button id="inspector-close" class="inspector-close" title="Close">×</button>
+    <div class="inspector-badge" id="insp-type">OBJECT</div>
+    <h2 id="insp-name">—</h2>
+    <p class="inspector-sub" id="insp-sub">—</p>
+    <dl class="inspector-grid" id="insp-details"></dl>
+    <div class="inspector-actions">
+      <button id="insp-earth-view" class="btn inspector-action-btn" title="Observe from Earth's line of sight">Observe from Earth</button>
+    </div>
+  </aside>
+
+  <!-- Nebula 3D Particle Lab & Telescope Switcher -->
+  <aside id="nebula-lab" class="nebula-lab ui-chrome hidden">
+    <div class="nebula-lab-head">
+      <span>NEBULA LAB · 3D PARTICLE CLOUDS</span>
+      <button id="neb-lab-close" class="inspector-close" title="Close">×</button>
+    </div>
+    <label class="neb-label" for="neb-select">Catalog Nebula</label>
+    <select id="neb-select" class="neb-select"></select>
+
+    <div class="neb-preset-row three">
+      <button id="neb-cam-earth" class="btn active">Earth Telescope</button>
+      <button id="neb-cam-side90" class="btn">90° Side Orbit</button>
+      <button id="neb-cam-fly" class="btn">Fly-Through</button>
+    </div>
+
+    <div class="neb-slider-row">
+      <label class="neb-label" for="neb-zoom">Telescope Zoom <span id="neb-zoom-val">1.0×</span></label>
+      <input id="neb-zoom" type="range" min="0.4" max="4.0" step="0.1" value="1.0" />
+    </div>
+
+    <div class="neb-slider-row">
+      <label class="neb-label" for="neb-dust-abs">Dust Absorption <span id="neb-dust-val">1.0×</span></label>
+      <input id="neb-dust-abs" type="range" min="0.2" max="2.5" step="0.1" value="1.0" />
+    </div>
+
+    <div class="neb-slider-row">
+      <label class="neb-label" for="neb-bloom-str">HDR Bloom <span id="neb-bloom-val">0.38</span></label>
+      <input id="neb-bloom-str" type="range" min="0.0" max="1.2" step="0.02" value="0.38" />
+    </div>
+
+    <div id="neb-stats" class="neb-stats">Far: — · Mid: — · Close: — · 0 pts</div>
+  </aside>
+
+  <!-- All Nebulae List Panel -->
+  <aside id="nebula-panel" class="nebula-panel ui-chrome hidden">
+    <div class="nebula-lab-head">
+      <span id="neb-panel-title">NEBULAE CATALOG</span>
+      <button id="neb-panel-close" class="inspector-close" title="Close">×</button>
+    </div>
+    <div class="neb-filter-row">
+      <button class="btn active" data-neb-filter="all">All</button>
+      <button class="btn" data-neb-filter="hero">Hero</button>
+      <button class="btn" data-neb-filter="proc">Procedural</button>
+    </div>
+    <div id="neb-list" class="neb-list"></div>
+  </aside>
+
+  <!-- Astrophysics Lab: H-R Diagram & Galactic Rotation Curve -->
+  <aside id="astro-panel" class="astro-panel ui-chrome hidden">
+    <div class="nebula-lab-head">
+      <span>ASTROPHYSICS LAB · H-R &amp; ROTATION CURVE</span>
+      <button id="astro-panel-close" class="inspector-close" title="Close">×</button>
+    </div>
+    <div class="astro-plot-block">
+      <div class="neb-label"><span>Hertzsprung–Russell Diagram</span><span>109k stars</span></div>
+      <canvas id="hr-canvas" width="300" height="170"></canvas>
+    </div>
+    <div class="astro-plot-block">
+      <div class="neb-label"><span>Galactic Rotation Curve V(R)</span><span>Dark Matter Halo</span></div>
+      <canvas id="rot-canvas" width="300" height="150"></canvas>
+    </div>
+  </aside>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,431 @@
+[
+  {
+    "id": "M42",
+    "name": "Orion Nebula (M42)",
+    "type": "emission",
+    "morphologyPrior": "blister",
+    "ra": 83.8221,
+    "dec": -5.3911,
+    "distanceLy": 1344,
+    "angularSizeArcmin": 65,
+    "cropAngularSizeArcmin": 35,
+    "orientation": {
+      "rollDeg": 0
+    },
+    "seed": 4201,
+    "palette": "RGB",
+    "referenceTextureUrl": "./textures/nebulae/orion.jpg",
+    "particleCount": 165000,
+    "note": "Concave ionized blister cavity illuminated by the Trapezium cluster"
+  },
+  {
+    "id": "M16",
+    "name": "Eagle Nebula (M16)",
+    "type": "emission",
+    "morphologyPrior": "pillars",
+    "ra": 274.7,
+    "dec": -13.8067,
+    "distanceLy": 5708,
+    "angularSizeArcmin": 35,
+    "cropAngularSizeArcmin": 3.2,
+    "orientation": {
+      "rollDeg": 0
+    },
+    "seed": 1616,
+    "palette": "SHO",
+    "referenceTextureUrl": "./textures/nebulae/eagle.jpg",
+    "particleCount": 175000,
+    "note": "Pillars of Creation sculpted in 3D foreground dust relief inside M16 H II cavity"
+  },
+  {
+    "id": "M1",
+    "name": "Crab Nebula (M1)",
+    "type": "snr",
+    "morphologyPrior": "ellipsoid_snr",
+    "ra": 83.6331,
+    "dec": 22.0145,
+    "distanceLy": 6523,
+    "angularSizeArcmin": 6,
+    "cropAngularSizeArcmin": 6,
+    "orientation": {
+      "rollDeg": 0
+    },
+    "seed": 1054,
+    "palette": {
+      "primary": "#d94e1f",
+      "secondary": "#22d3ee",
+      "dust": "#120907"
+    },
+    "referenceTextureUrl": "./textures/nebulae/crab.jpg",
+    "particleCount": 195000,
+    "note": "SN 1054 360° volumetric Rayleigh-Taylor filamentary cage, dark dust knots & cyan synchrotron pulsar core"
+  },
+  {
+    "id": "NGC3372",
+    "name": "Carina Nebula (NGC 3372)",
+    "type": "emission",
+    "morphologyPrior": "blister",
+    "ra": 161.265,
+    "dec": -59.8678,
+    "distanceLy": 8480,
+    "angularSizeArcmin": 120,
+    "cropAngularSizeArcmin": 18,
+    "orientation": {
+      "rollDeg": 0
+    },
+    "seed": 3372,
+    "palette": "SHO",
+    "referenceTextureUrl": "./textures/nebulae/carina.jpg",
+    "particleCount": 175000,
+    "note": "Vast southern star-forming complex home to Eta Carinae and the Keyhole Nebula"
+  },
+  {
+    "id": "M8",
+    "name": "Lagoon Nebula (M8)",
+    "type": "emission",
+    "morphologyPrior": "ellipsoid_blister",
+    "ra": 270.9042,
+    "dec": -24.3867,
+    "distanceLy": 4077,
+    "angularSizeArcmin": 90,
+    "cropAngularSizeArcmin": 8,
+    "orientation": {
+      "rollDeg": 0
+    },
+    "seed": 8080,
+    "palette": "HOO",
+    "referenceTextureUrl": "./textures/nebulae/lagoon.jpg",
+    "particleCount": 155000,
+    "note": "Giant H II cavity with central Hourglass / Herschel 36 core & dark dust rift"
+  },
+  {
+    "id": "M57",
+    "name": "Ring Nebula (M57)",
+    "type": "planetary",
+    "morphologyPrior": "barrel",
+    "ra": 283.3962,
+    "dec": 33.0292,
+    "distanceLy": 2567,
+    "angularSizeArcmin": 2.5,
+    "cropAngularSizeArcmin": 2.2,
+    "orientation": {
+      "rollDeg": 0
+    },
+    "seed": 5757,
+    "palette": "RGB",
+    "referenceTextureUrl": "./textures/nebulae/ring.jpg",
+    "particleCount": 140000,
+    "note": "3D ionized open-ended barrel-shaped planetary shell around a central white dwarf"
+  },
+  {
+    "id": "NGC7293",
+    "name": "Helix Nebula (NGC 7293)",
+    "type": "planetary",
+    "morphologyPrior": "torus_barrel",
+    "ra": 337.4108,
+    "dec": -20.8372,
+    "distanceLy": 652,
+    "angularSizeArcmin": 25,
+    "cropAngularSizeArcmin": 20,
+    "orientation": {
+      "rollDeg": 0
+    },
+    "seed": 7293,
+    "palette": "HOO",
+    "referenceTextureUrl": "./textures/nebulae/helix.jpg",
+    "particleCount": 150000,
+    "note": "Nearby planetary nebula with inclined double-ring torus & cometary knots"
+  },
+  {
+    "id": "NGC6960",
+    "name": "Veil Nebula (NGC 6960)",
+    "type": "snr",
+    "morphologyPrior": "shock_arc",
+    "ra": 311.425,
+    "dec": 30.7167,
+    "distanceLy": 2397,
+    "angularSizeArcmin": 180,
+    "cropAngularSizeArcmin": 22,
+    "orientation": {
+      "rollDeg": 0
+    },
+    "seed": 6960,
+    "palette": "HOO",
+    "referenceTextureUrl": "./textures/nebulae/veil.jpg",
+    "particleCount": 165000,
+    "note": "Cygnus Loop western shockwave ribbon (Witch's Broom)"
+  },
+  {
+    "id": "CasA",
+    "name": "Cassiopeia A",
+    "type": "snr",
+    "morphologyPrior": "snr",
+    "ra": 350.85,
+    "dec": 58.815,
+    "distanceLy": 11090,
+    "angularSizeArcmin": 5,
+    "cropAngularSizeArcmin": 5,
+    "orientation": {
+      "rollDeg": 0
+    },
+    "seed": 1680,
+    "palette": "SHO",
+    "referenceTextureUrl": "./textures/nebulae/casa.jpg",
+    "particleCount": 145000,
+    "note": "Youngest known Galactic core-collapse supernova remnant (~340 yr)"
+  },
+  {
+    "id": "NGC2237",
+    "name": "Rosette Nebula (NGC 2237)",
+    "type": "emission",
+    "morphologyPrior": "hollow_cavity",
+    "ra": 97.9833,
+    "dec": 4.95,
+    "distanceLy": 5218,
+    "angularSizeArcmin": 80,
+    "cropAngularSizeArcmin": 75,
+    "orientation": {
+      "rollDeg": 0
+    },
+    "seed": 2237,
+    "palette": "SHO",
+    "referenceTextureUrl": "./textures/nebulae/rosette.jpg",
+    "particleCount": 150000,
+    "note": "Sculpted 3D Stromgren cavity in Monoceros with central NGC 2244 O-star cluster"
+  },
+  {
+    "id": "B33",
+    "name": "Horsehead Nebula (Barnard 33)",
+    "type": "dark",
+    "ra": 85.2458,
+    "dec": -2.4583,
+    "distanceLy": 1375,
+    "angularSizeArcmin": 18,
+    "cropAngularSizeArcmin": 8,
+    "orientation": {
+      "rollDeg": 12
+    },
+    "seed": 3301,
+    "palette": {
+      "primary": "#fb7185",
+      "secondary": "#e11d48",
+      "dust": "#060302"
+    },
+    "particleCount": 85000,
+    "note": "Procedural dark molecular pillar silhouetted against IC 434 H-alpha emission curtain"
+  },
+  {
+    "id": "IC349",
+    "name": "Merope Reflection Nebula (NGC 1435 / IC 349)",
+    "type": "reflection",
+    "ra": 56.5833,
+    "dec": 23.9483,
+    "distanceLy": 444,
+    "angularSizeArcmin": 30,
+    "orientation": {
+      "rollDeg": -12
+    },
+    "seed": 4507,
+    "palette": {
+      "primary": "#60a5fa",
+      "secondary": "#c4b5fd",
+      "dust": "#0b1124"
+    },
+    "particleCount": 75000,
+    "note": "Procedural Rayleigh-scattered blue-violet Pleiades cirrus around Merope"
+  },
+  {
+    "id": "NGC6302",
+    "name": "Butterfly Nebula (NGC 6302)",
+    "type": "bipolar",
+    "ra": 258.435,
+    "dec": -37.103,
+    "distanceLy": 3400,
+    "angularSizeArcmin": 3.2,
+    "orientation": {
+      "rollDeg": -25,
+      "pitchDeg": 14
+    },
+    "seed": 6302,
+    "palette": "SHO",
+    "particleCount": 90000,
+    "note": "Procedural wide-wing bipolar outflow pinched by a thick equatorial dust torus"
+  },
+  {
+    "id": "M2-9",
+    "name": "Twin Jet Nebula (M2-9)",
+    "type": "bipolar",
+    "ra": 256.4083,
+    "dec": -10.1428,
+    "distanceLy": 2100,
+    "angularSizeArcmin": 1.8,
+    "orientation": {
+      "rollDeg": 22,
+      "pitchDeg": 10
+    },
+    "seed": 2902,
+    "palette": "HOO",
+    "particleCount": 75000,
+    "note": "Procedural narrow collimated twin-jet bipolar planetary nebula"
+  },
+  {
+    "id": "B68",
+    "name": "Barnard 68 (Dark Globule)",
+    "type": "dark",
+    "ra": 260.6667,
+    "dec": -23.8333,
+    "distanceLy": 400,
+    "angularSizeArcmin": 4.5,
+    "orientation": {
+      "rollDeg": 0
+    },
+    "seed": 6800,
+    "palette": {
+      "primary": "#120906",
+      "secondary": "#2c1912",
+      "dust": "#030201"
+    },
+    "particleCount": 65000,
+    "note": "Procedural opaque starless Bok globule blocking background starlight"
+  },
+  {
+    "id": "NGC7000",
+    "name": "North America Nebula (NGC 7000)",
+    "type": "emission",
+    "ra": 314.75,
+    "dec": 44.33,
+    "distanceLy": 2590,
+    "angularSizeArcmin": 120,
+    "orientation": {
+      "rollDeg": -18
+    },
+    "seed": 7000,
+    "palette": "SHO",
+    "particleCount": 95000,
+    "note": "Procedural Cygnus H II complex with Cygnus Wall ionization front & LDN 935 dust rift"
+  },
+  {
+    "id": "W49A",
+    "name": "W49A",
+    "type": "emission",
+    "ra": 287.556,
+    "dec": 9.106,
+    "distanceLy": 36203,
+    "angularSizeArcmin": 8,
+    "orientation": {
+      "rollDeg": 15
+    },
+    "seed": 4901,
+    "palette": "SHO",
+    "particleCount": 85000,
+    "note": "One of the most luminous starburst H II regions in the Milky Way"
+  },
+  {
+    "id": "W51",
+    "name": "W51",
+    "type": "emission",
+    "ra": 290.916,
+    "dec": 14.518,
+    "distanceLy": 17612,
+    "angularSizeArcmin": 18,
+    "orientation": {
+      "rollDeg": -20
+    },
+    "seed": 5101,
+    "palette": "HOO",
+    "particleCount": 85000,
+    "note": "Massive Sagittarius-arm star-forming complex"
+  },
+  {
+    "id": "SgrB2",
+    "name": "Sgr B2",
+    "type": "emission",
+    "ra": 266.835,
+    "dec": -28.385,
+    "distanceLy": 26582,
+    "angularSizeArcmin": 6,
+    "orientation": {
+      "rollDeg": 0
+    },
+    "seed": 2668,
+    "palette": {
+      "primary": "#f59e0b",
+      "secondary": "#ef4444",
+      "dust": "#0c0604"
+    },
+    "particleCount": 80000,
+    "note": "Massive star-forming molecular cloud in the Central Molecular Zone"
+  },
+  {
+    "id": "VelaSNR",
+    "name": "Vela SNR",
+    "type": "snr",
+    "ra": 128.836,
+    "dec": -45.176,
+    "distanceLy": 936,
+    "angularSizeArcmin": 480,
+    "orientation": {
+      "rollDeg": 30
+    },
+    "seed": 8334,
+    "palette": "HOO",
+    "particleCount": 95000,
+    "note": "8-degree nearby supernova remnant enclosing the Vela Pulsar"
+  },
+  {
+    "id": "SN1006",
+    "name": "SN 1006",
+    "type": "snr",
+    "ra": 225.7,
+    "dec": -41.933,
+    "distanceLy": 7175,
+    "angularSizeArcmin": 30,
+    "orientation": {
+      "rollDeg": -35
+    },
+    "seed": 1006,
+    "palette": {
+      "primary": "#38bdf8",
+      "secondary": "#fb7185",
+      "dust": "#090b14"
+    },
+    "particleCount": 80000,
+    "note": "Brightest observed supernova in recorded history (AD 1006)"
+  },
+  {
+    "id": "SN1572",
+    "name": "Tycho's SNR (SN 1572)",
+    "type": "snr",
+    "ra": 6.329,
+    "dec": 64.141,
+    "distanceLy": 8154,
+    "angularSizeArcmin": 8,
+    "orientation": {
+      "rollDeg": 0
+    },
+    "seed": 1572,
+    "palette": {
+      "primary": "#fb7185",
+      "secondary": "#38bdf8",
+      "dust": "#0b0810"
+    },
+    "particleCount": 80000,
+    "note": "Type Ia supernova remnant observed by Tycho Brahe"
+  },
+  {
+    "id": "SN1604",
+    "name": "Kepler's SNR (SN 1604)",
+    "type": "snr",
+    "ra": 262.671,
+    "dec": -21.486,
+    "distanceLy": 16634,
+    "angularSizeArcmin": 3.5,
+    "orientation": {
+      "rollDeg": 18
+    },
+    "seed": 1604,
+    "palette": "SHO",
+    "particleCount": 75000,
+    "note": "Last naked-eye Milky Way supernova (Ophiuchus, AD 1604)"
+  }
+]
