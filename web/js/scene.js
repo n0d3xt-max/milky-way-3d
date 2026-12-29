@@ -16,7 +16,7 @@ export const origin64 = new THREE.Vector3(0.0, 0.0, 0.0);
 
 // Hardware-capability budget tier for mobile / low-memory GPUs (no UA sniffing)
 export const isConstrainedGPU =
-  window.matchMedia("(max-width: 900px) and (pointer: coarse)").matches ||
+  window.matchMedia("(max-width: 1024px) and (pointer: coarse)").matches ||
   (typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 4);
 export const maxPixelRatio = Math.min(window.devicePixelRatio || 1, isConstrainedGPU ? 1.35 : 2);
 
@@ -77,8 +77,13 @@ if (isWallpaper) {
   controls.autoRotate = true;
   controls.autoRotateSpeed = 0.22;
 } else {
-  camera.position.set(-10800, 11800, 16800);
+  const initPortraitMult = Math.min(1.85, Math.max(1.0, 0.85 / Math.max(0.35, camera.aspect || 1)));
   controls.target.set(-1400, 0, 0);
+  camera.position.set(
+    -1400 - 9400 * initPortraitMult,
+    11800 * initPortraitMult,
+    16800 * initPortraitMult
+  );
 }
 controls.update();
 

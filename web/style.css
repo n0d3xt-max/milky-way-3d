@@ -259,7 +259,10 @@ body.wallpaper-mode .sky-label {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-width: calc(100vw - 365px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  max-width: max(300px, calc(100vw - 365px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  max-height: calc(100dvh - 150px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 11px 14px;
   background: var(--panel);
   border: 1px solid var(--border);
@@ -769,8 +772,14 @@ body.wallpaper-mode .sky-label {
   display: none;
 }
 
-/* Responsive Mobile & Small-Tablet Bottom-Sheet Layout */
-@media (max-width: 860px) {
+/* Responsive Mobile & Small-Tablet Bottom-Sheet Layout (covers portrait, landscape phones, and touch 'Desktop site' viewports) */
+@media (max-width: 960px), (pointer: coarse) and (max-width: 1024px), (pointer: coarse) and (max-height: 620px) {
+  .sky-label {
+    font-size: 8.5px;
+    letter-spacing: 0.06em;
+    padding: 1.5px 5px;
+  }
+
   .hud-top-left {
     top: calc(10px + env(safe-area-inset-top, 0px));
     left: calc(10px + env(safe-area-inset-left, 0px));
@@ -869,5 +878,33 @@ body.wallpaper-mode .sky-label {
     z-index: 19;
     background: rgba(10, 8, 22, 0.93);
     border-radius: 10px;
+  }
+}
+
+/* Compact landscape phone adjustments */
+@media (max-height: 520px) and (max-width: 1024px) {
+  .hud-top-left {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand {
+    padding: 6px 10px;
+    flex-shrink: 0;
+  }
+
+  .search-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .hud-bottom-left,
+  .hud-legend,
+  .inspector,
+  .nebula-lab,
+  .nebula-panel,
+  .astro-panel {
+    max-height: calc(100dvh - 126px);
   }
 }
