@@ -14,6 +14,7 @@ import {
   composer,
   controls,
   galToScene,
+  isConstrainedGPU,
   layers,
   origin64,
   orreryGroup,
@@ -101,30 +102,36 @@ export function flyToGal(targetGalPos, camOffset, targetFov = 52) {
   };
 }
 
+function getPortraitDistMult() {
+  return Math.min(1.85, Math.max(1.0, 0.85 / Math.max(0.35, camera.aspect || 1)));
+}
+
 const presets = {
   galaxy: () => {
     state.preferredSystemHost = null;
-    flyToGal(new THREE.Vector3(-1400, 0, 0), new THREE.Vector3(-9400, 11800, 16800));
+    const pm = getPortraitDistMult();
+    flyToGal(new THREE.Vector3(-1400, 0, 0), new THREE.Vector3(-9400, 11800, 16800).multiplyScalar(pm));
   },
   solar: () => {
     state.preferredSystemHost = "Sol";
     const solSys = state.planetarySystems.find((s) => s.host === "Sol") || { host: "Sol", kind: "star" };
-    const off = new THREE.Vector3(-28 * AU_TO_PC, 22 * AU_TO_PC, 38 * AU_TO_PC);
+    const off = new THREE.Vector3(-28 * AU_TO_PC, 22 * AU_TO_PC, 38 * AU_TO_PC).multiplyScalar(getPortraitDistMult());
     off.applyQuaternion(getSystemOrreryQuaternion(solSys));
     flyToGal(SUN_GAL, off);
   },
   center: () => {
     state.preferredSystemHost = "Sagittarius A*";
-    flyToGal(SGR_A_GAL, new THREE.Vector3(-900, 600, 1200));
+    flyToGal(SGR_A_GAL, new THREE.Vector3(-900, 600, 1200).multiplyScalar(getPortraitDistMult()));
   },
   kepler: () => {
     state.preferredSystemHost = null;
-    flyToGal(new THREE.Vector3(-7650, 165, -720), new THREE.Vector3(-950, 480, 1100));
+    flyToGal(new THREE.Vector3(-7650, 165, -720), new THREE.Vector3(-950, 480, 1100).multiplyScalar(getPortraitDistMult()));
   },
 };
 
 export function showInspector(type, item, isOrreryPlanet = false) {
   selectedObject = { type, item, isOrreryPlanet };
+  closeMobileDrawers();
   const badge = document.getElementById("insp-type");
   const nameEl = document.getElementById("insp-name");
   const subEl = document.getElementById("insp-sub");
@@ -189,6 +196,7 @@ export function showInspector(type, item, isOrreryPlanet = false) {
 }
 
 function getObjectViewDistance(type, item) {
+  const pm = getPortraitDistMult();
   const hostKey = type === "exo" ? item.host : item.name;
   const sys = state.planetarySystems.find((s) => s.host === hostKey);
   if (sys && sys.planets.length > 0) {
@@ -196,17 +204,18 @@ function getObjectViewDistance(type, item) {
       const a = p.a_au || (p.orbper ? Math.pow(p.orbper / 365.25, 2 / 3) : 0.5);
       return Math.max(mx, a);
     }, 0.5);
-    return { sys, dist: Math.max(1.8, maxAu * 1.65) * AU_TO_PC * 1.3 };
+    return { sys, dist: Math.max(1.8, maxAu * 1.65) * AU_TO_PC * 1.3 * pm };
   }
   if (sys) {
     const scale = sys.kind === "black_hole" ? 13.5 : sys.kind === "pulsar" ? 2.5 : sys.kind === "nebula" ? 20.0 : sys.kind === "cluster" ? 15.0 : getStarRadiusScale(sys) * 3.6;
-    return { sys, dist: SUN_RADIUS_PC * scale * 1.12 };
+    return { sys, dist: SUN_RADIUS_PC * scale * 1.12 * pm };
   }
-  if (type === "dso") return { sys: null, dist: 320 };
-  return { sys: null, dist: SUN_RADIUS_PC * 3.6 * 1.12 };
+  if (type === "dso") return { sys: null, dist: 320 * pm };
+  return { sys: null, dist: SUN_RADIUS_PC * 3.6 * 1.12 * pm };
 }
 
 export function observeFromEarth(type, item, isOrreryPlanet = false) {
+  const pm = getPortraitDistMult();
   if (type === "moon") {
     for (const pi of state.activePlanetItems) {
       const m = pi.moons?.find((mm) => mm.spec === item || mm.spec?.name === item.name);
@@ -217,7 +226,7 @@ export function observeFromEarth(type, item, isOrreryPlanet = false) {
         const dir = galPos.clone().sub(SUN_GAL);
         if (dir.lengthSq() > 1e-24) {
           dir.normalize();
-          const dist = Math.max(m.mRadius * 3.8, 1e-10);
+          const dist = Math.max(m.mRadius * 3.8 * pm, 1e-10);
           state.flyAnim = {
             startCam: camera.position.clone(),
             endCam: wp.clone().addScaledVector(dir, -dist),
@@ -240,7 +249,7 @@ export function observeFromEarth(type, item, isOrreryPlanet = false) {
       const dir = galPos.clone().sub(SUN_GAL);
       if (dir.lengthSq() > 1e-24) {
         dir.normalize();
-        const dist = pItem.pRadius * (pItem.ringViewMult || 3.1);
+        const dist = pItem.pRadius * (pItem.ringViewMult || 3.1) * pm;
         state.flyAnim = {
           startCam: camera.position.clone(),
           endCam: wp.clone().addScaledVector(dir, -dist),
@@ -285,13 +294,14 @@ export function observeFromEarth(type, item, isOrreryPlanet = false) {
 }
 
 export function flyToObject(type, item, isOrreryPlanet = false) {
+  const pm = getPortraitDistMult();
   if (type === "moon") {
     for (const pi of state.activePlanetItems) {
       const m = pi.moons?.find((mm) => mm.spec === item || mm.spec?.name === item.name);
       if (m) {
         const wp = new THREE.Vector3();
         m.mesh.getWorldPosition(wp);
-        const dist = Math.max(m.mRadius * 3.8, 1e-10);
+        const dist = Math.max(m.mRadius * 3.8 * pm, 1e-10);
         state.flyAnim = {
           startCam: camera.position.clone(),
           endCam: wp.clone().add(new THREE.Vector3(-dist * 0.65, dist * 0.35, dist * 0.85)),
@@ -322,7 +332,7 @@ export function flyToObject(type, item, isOrreryPlanet = false) {
       pItem.mesh.getWorldPosition(wp);
       camera.position.copy(prevCam);
       controls.target.copy(prevTgt);
-      const dist = pItem.pRadius * (pItem.ringViewMult || 3.1);
+      const dist = pItem.pRadius * (pItem.ringViewMult || 3.1) * pm;
       // Frame Uranus's 97.8 deg sideways rings slightly from front-oblique so the full vertical bullseye & shadow show
       const viewVec = pItem.planet.ringProfile === "uranus"
         ? new THREE.Vector3(-dist * 0.78, dist * 0.24, dist * 0.78)
@@ -368,19 +378,19 @@ export function flyToObject(type, item, isOrreryPlanet = false) {
       const a = p.a_au || (p.orbper ? Math.pow(p.orbper / 365.25, 2 / 3) : 0.5);
       return Math.max(mx, a);
     }, 0.5);
-    const viewPc = Math.max(1.8, maxAu * 1.65) * AU_TO_PC;
+    const viewPc = Math.max(1.8, maxAu * 1.65) * AU_TO_PC * pm;
     offset = new THREE.Vector3(-viewPc * 0.7, viewPc * 0.55, viewPc * 0.95);
     offset.applyQuaternion(getSystemOrreryQuaternion(sys));
   } else if (sys) {
     const scale = sys.kind === "black_hole" ? 13.5 : sys.kind === "pulsar" ? 2.5 : sys.kind === "nebula" ? 20.0 : sys.kind === "cluster" ? 15.0 : getStarRadiusScale(sys) * 3.6;
-    const dist = SUN_RADIUS_PC * scale;
+    const dist = SUN_RADIUS_PC * scale * pm;
     offset = sys.kind === "black_hole"
       ? new THREE.Vector3(-dist * 0.65, dist * 0.22, dist * 0.95)
       : new THREE.Vector3(-dist * 0.65, dist * 0.35, dist * 0.85);
   } else if (type === "dso") {
-    offset = new THREE.Vector3(-180, 110, 240);
+    offset = new THREE.Vector3(-180, 110, 240).multiplyScalar(pm);
   } else {
-    const dist = SUN_RADIUS_PC * 3.6;
+    const dist = SUN_RADIUS_PC * 3.6 * pm;
     offset = new THREE.Vector3(-dist * 0.65, dist * 0.35, dist * 0.85);
   }
   flyToGal(pos, offset);
@@ -390,7 +400,8 @@ export function pickObjectAt(clientX, clientY) {
   const w = window.innerWidth;
   const h = window.innerHeight;
   let best = null;
-  let bestDist2 = 22 * 22;
+  const pickRadius = window.matchMedia("(pointer: coarse)").matches ? 34 : 22;
+  let bestDist2 = pickRadius * pickRadius;
 
   if (orreryGroup.visible) {
     for (const item of state.activePlanetItems) {
@@ -490,12 +501,64 @@ export function pickObjectAt(clientX, clientY) {
   return best;
 }
 
+function closeMobileDrawers() {
+  document.getElementById("hud-controls-panel")?.classList.remove("mobile-open");
+  document.getElementById("hud-filters-panel")?.classList.remove("mobile-open");
+  const cBtn = document.getElementById("btn-mob-controls");
+  const fBtn = document.getElementById("btn-mob-filters");
+  if (cBtn) {
+    cBtn.classList.remove("active");
+    cBtn.setAttribute("aria-expanded", "false");
+  }
+  if (fBtn) {
+    fBtn.classList.remove("active");
+    fBtn.setAttribute("aria-expanded", "false");
+  }
+}
+
 export function initUI() {
+  const mobControlsBtn = document.getElementById("btn-mob-controls");
+  const mobFiltersBtn = document.getElementById("btn-mob-filters");
+  const controlsPanel = document.getElementById("hud-controls-panel");
+  const filtersPanel = document.getElementById("hud-filters-panel");
+
+  const closeOverlaySheets = () => {
+    document.getElementById("inspector")?.classList.add("hidden");
+    document.getElementById("nebula-lab")?.classList.add("hidden");
+    document.getElementById("nebula-panel")?.classList.add("hidden");
+    document.getElementById("astro-panel")?.classList.add("hidden");
+  };
+
+  mobControlsBtn?.addEventListener("click", () => {
+    const opening = !controlsPanel?.classList.contains("mobile-open");
+    closeMobileDrawers();
+    if (opening && controlsPanel) {
+      closeOverlaySheets();
+      controlsPanel.classList.add("mobile-open");
+      mobControlsBtn.classList.add("active");
+      mobControlsBtn.setAttribute("aria-expanded", "true");
+    }
+  });
+
+  mobFiltersBtn?.addEventListener("click", () => {
+    const opening = !filtersPanel?.classList.contains("mobile-open");
+    closeMobileDrawers();
+    if (opening && filtersPanel) {
+      closeOverlaySheets();
+      filtersPanel.classList.add("mobile-open");
+      mobFiltersBtn.classList.add("active");
+      mobFiltersBtn.setAttribute("aria-expanded", "true");
+    }
+  });
+
   document.querySelectorAll("[data-preset]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      const fn = presets[btn.dataset.preset];
+      const targetPreset = btn.dataset.preset;
+      document.querySelectorAll("[data-preset]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.preset === targetPreset);
+      });
+      closeMobileDrawers();
+      const fn = presets[targetPreset];
       if (fn) fn();
     });
   });
@@ -571,6 +634,11 @@ export function initUI() {
     selectedObject = null;
   });
 
+  document.getElementById("insp-fly-to")?.addEventListener("click", () => {
+    if (!selectedObject) return;
+    flyToObject(selectedObject.type, selectedObject.item, selectedObject.isOrreryPlanet);
+  });
+
   document.getElementById("insp-earth-view")?.addEventListener("click", () => {
     if (!selectedObject) return;
     observeFromEarth(selectedObject.type, selectedObject.item, selectedObject.isOrreryPlanet);
@@ -634,6 +702,7 @@ export function initUI() {
         showInspector(m.type, m.item, Boolean(m.isOrreryPlanet));
         searchResults.classList.add("hidden");
         searchInput.value = m.item.name;
+        searchInput.blur();
       });
     });
 
@@ -645,16 +714,34 @@ export function initUI() {
   });
 
   let pointerDownPos = { x: 0, y: 0 };
+  let lastTouchTap = { time: 0, x: 0, y: 0 };
   canvas.addEventListener("pointerdown", (e) => {
     pointerDownPos = { x: e.clientX, y: e.clientY };
+    if (window.innerWidth <= 860) {
+      closeMobileDrawers();
+    }
   });
 
   canvas.addEventListener("pointerup", (e) => {
     const dx = e.clientX - pointerDownPos.x;
     const dy = e.clientY - pointerDownPos.y;
-    if (dx * dx + dy * dy > 25) return;
+    const moveLimit2 = e.pointerType === "touch" ? 144 : 25;
+    if (dx * dx + dy * dy > moveLimit2) return;
     const best = pickObjectAt(e.clientX, e.clientY);
-    if (best) showInspector(best.type, best.item, Boolean(best.isOrreryPlanet));
+    if (!best) return;
+
+    showInspector(best.type, best.item, Boolean(best.isOrreryPlanet));
+    if (e.pointerType === "touch") {
+      const now = performance.now();
+      const tdx = e.clientX - lastTouchTap.x;
+      const tdy = e.clientY - lastTouchTap.y;
+      if (now - lastTouchTap.time < 360 && tdx * tdx + tdy * tdy < 36 * 36) {
+        flyToObject(best.type, best.item, Boolean(best.isOrreryPlanet));
+        lastTouchTap = { time: 0, x: 0, y: 0 };
+      } else {
+        lastTouchTap = { time: now, x: e.clientX, y: e.clientY };
+      }
+    }
   });
 
   canvas.addEventListener("dblclick", (e) => {
@@ -665,12 +752,18 @@ export function initUI() {
     }
   });
 
-  window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
+  const handleViewportResize = () => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    composer.setSize(window.innerWidth, window.innerHeight);
-  });
+    renderer.setSize(w, h);
+    composer.setSize(w, h);
+    const bScale = isConstrainedGPU ? 0.5 : 1.0;
+    bloomPass.resolution.set(Math.round(w * bScale), Math.round(h * bScale));
+  };
+  window.addEventListener("resize", handleViewportResize);
+  window.visualViewport?.addEventListener("resize", handleViewportResize);
 
   initNebulaLab();
   initNebulaListPanel();
@@ -737,7 +830,9 @@ function initNebulaLab() {
 
   toggleBtn.addEventListener("click", () => {
     lab.classList.toggle("hidden");
-    toggleBtn.classList.toggle("active", !lab.classList.contains("hidden"));
+    const open = !lab.classList.contains("hidden");
+    toggleBtn.classList.toggle("active", open);
+    if (open && window.innerWidth <= 860) closeMobileDrawers();
   });
   closeBtn?.addEventListener("click", () => {
     lab.classList.add("hidden");
@@ -868,7 +963,9 @@ function initNebulaListPanel() {
 
   toggleBtn.addEventListener("click", () => {
     panel.classList.toggle("hidden");
-    toggleBtn.classList.toggle("active", !panel.classList.contains("hidden"));
+    const open = !panel.classList.contains("hidden");
+    toggleBtn.classList.toggle("active", open);
+    if (open && window.innerWidth <= 860) closeMobileDrawers();
   });
 
   closeBtn?.addEventListener("click", () => {
@@ -1031,6 +1128,7 @@ function initAstroLab() {
     const open = !panel.classList.contains("hidden");
     toggleBtn.classList.toggle("active", open);
     if (open) {
+      if (window.innerWidth <= 860) closeMobileDrawers();
       drawHRDiagram();
       drawRotationCurve();
     }

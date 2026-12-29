@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#000000" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Milky Way 3D — No Man's Sky Edition</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
@@ -24,7 +29,11 @@
     <div class="search-wrap">
       <input
         id="search-input"
-        type="text"
+        type="search"
+        enterkeyhint="search"
+        autocapitalize="none"
+        autocorrect="off"
+        spellcheck="false"
         placeholder="Locate star, exoplanet, black hole, pulsar, nebula…"
         autocomplete="off"
       />
@@ -32,8 +41,16 @@
     </div>
   </header>
 
+  <!-- Mobile Compact Bottom Dock (shown on <= 860px viewports) -->
+  <nav id="mobile-hud-dock" class="mobile-hud-dock ui-chrome" aria-label="Mobile navigation">
+    <button class="btn active" data-preset="galaxy">Milky Way</button>
+    <button class="btn" data-preset="solar">Solar</button>
+    <button class="btn" id="btn-mob-controls" aria-expanded="false">Controls</button>
+    <button class="btn" id="btn-mob-filters" aria-expanded="false">Filters</button>
+  </nav>
+
   <!-- Bottom-left View Presets & Atmosphere Layers -->
-  <section class="hud-bottom-left ui-chrome">
+  <section id="hud-controls-panel" class="hud-bottom-left ui-chrome">
     <div class="control-group">
       <span class="group-label">JUMP TO</span>
       <div class="btn-row">
@@ -78,7 +95,7 @@
   </section>
 
   <!-- Bottom-right Object Type Filter / Legend -->
-  <section class="hud-legend ui-chrome">
+  <section id="hud-filters-panel" class="hud-legend ui-chrome">
     <div class="legend-title">STELLAR &amp; GALACTIC OBJECTS</div>
     <div class="legend-grid">
       <button class="legend-btn active" data-cls="0"><span class="swatch" style="background:#fde68a"></span>Main Sequence</button>
@@ -103,6 +120,7 @@
     <p class="inspector-sub" id="insp-sub">—</p>
     <dl class="inspector-grid" id="insp-details"></dl>
     <div class="inspector-actions">
+      <button id="insp-fly-to" class="btn inspector-action-btn" title="Fly camera directly to this object">Fly To</button>
       <button id="insp-earth-view" class="btn inspector-action-btn" title="Observe from Earth's line of sight">Observe from Earth</button>
     </div>
   </aside>

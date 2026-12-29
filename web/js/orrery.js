@@ -12,6 +12,7 @@ import {
 import {
   camera,
   controls,
+  isConstrainedGPU,
   layers,
   origin64,
   orreryGroup,
@@ -1540,6 +1541,7 @@ function buildSystemAsteroidBelts(sys, lumSolar) {
   };
 
   const dDaysJ2000 = (Date.now() - J2000_MS) / 86400000.0;
+  const beltGpuScale = isConstrainedGPU ? 0.36 : 1.0;
   const rgbSpec = [0.5, 0.45, 0.4, 0.08];
   const refFluxAu = Math.sqrt(Math.max(0.001, lumSolar));
   const refFluxPc = refFluxAu * AU_TO_PC;
@@ -1764,15 +1766,18 @@ function buildSystemAsteroidBelts(sys, lumSolar) {
 
     const mainBeltRefPc = 5.4 * AU_TO_PC;
     const mainBeltMeshScalePc = 0.020 * AU_TO_PC;
-    for (let i = 0; i < 72000; i++) {
+    const mbRocks = Math.round(72000 * beltGpuScale);
+    const mbMeshes = Math.round(3400 * beltGpuScale);
+    const mbDust = Math.round(15000 * beltGpuScale);
+    for (let i = 0; i < mbRocks; i++) {
       const s = sampleMainBeltPos(false);
       pushAsteroidParticle(_tmpVec3[0], _tmpVec3[1], _tmpVec3[2], mainBeltRefPc, s.style, s.zoneFrac);
     }
-    for (let i = 0; i < 3400; i++) {
+    for (let i = 0; i < mbMeshes; i++) {
       const s = sampleMainBeltPos(false);
       pushMeshBoulder(_tmpVec3[0], _tmpVec3[1], _tmpVec3[2], mainBeltMeshScalePc, s.style, s.zoneFrac);
     }
-    for (let i = 0; i < 15000; i++) {
+    for (let i = 0; i < mbDust; i++) {
       const s = sampleMainBeltPos(true);
       const puffRadAu = 0.11 + rand() * 0.22;
       const puffAlpha = 0.026 + rand() * 0.036;
@@ -1827,15 +1832,18 @@ function buildSystemAsteroidBelts(sys, lumSolar) {
 
     const trojanRefPc = 7.8 * AU_TO_PC;
     const trojanMeshScalePc = 0.032 * AU_TO_PC;
-    for (let i = 0; i < 16000; i++) {
+    const trRocks = Math.round(16000 * beltGpuScale);
+    const trMeshes = Math.round(750 * beltGpuScale);
+    const trDust = Math.round(3600 * beltGpuScale);
+    for (let i = 0; i < trRocks; i++) {
       sampleTrojanPos(false);
       pushAsteroidParticle(_tmpVec3[0], _tmpVec3[1], _tmpVec3[2], trojanRefPc, "trojan", 0.8);
     }
-    for (let i = 0; i < 750; i++) {
+    for (let i = 0; i < trMeshes; i++) {
       sampleTrojanPos(false);
       pushMeshBoulder(_tmpVec3[0], _tmpVec3[1], _tmpVec3[2], trojanMeshScalePc, "trojan", 0.8);
     }
-    for (let i = 0; i < 3600; i++) {
+    for (let i = 0; i < trDust; i++) {
       sampleTrojanPos(true);
       pushDustPuff(_tmpVec3[0], _tmpVec3[1], _tmpVec3[2], 0.24 + rand() * 0.34, 0.018 + rand() * 0.024, "trojan", 0.8);
     }
@@ -1881,15 +1889,18 @@ function buildSystemAsteroidBelts(sys, lumSolar) {
 
     const kuiperRefPc = 40.0 * AU_TO_PC;
     const kuiperMeshScalePc = 0.22 * AU_TO_PC;
-    for (let i = 0; i < 84000; i++) {
+    const kbRocks = Math.round(84000 * beltGpuScale);
+    const kbMeshes = Math.round(2100 * beltGpuScale);
+    const kbDust = Math.round(15500 * beltGpuScale);
+    for (let i = 0; i < kbRocks; i++) {
       const zf = sampleKuiperPos(false);
       pushAsteroidParticle(_tmpVec3[0], _tmpVec3[1], _tmpVec3[2], kuiperRefPc, "cold", zf);
     }
-    for (let i = 0; i < 2100; i++) {
+    for (let i = 0; i < kbMeshes; i++) {
       const zf = sampleKuiperPos(false);
       pushMeshBoulder(_tmpVec3[0], _tmpVec3[1], _tmpVec3[2], kuiperMeshScalePc, "cold", zf);
     }
-    for (let i = 0; i < 15500; i++) {
+    for (let i = 0; i < kbDust; i++) {
       const zf = sampleKuiperPos(true);
       const puffRadAu = 1.75 + rand() * 3.15;
       const puffAlpha = 0.026 + rand() * 0.036;
@@ -2014,15 +2025,18 @@ function buildSystemAsteroidBelts(sys, lumSolar) {
           return Math.max(0, Math.min(1, (aAu - spec.innerAu) / span));
         };
 
-        for (let i = 0; i < spec.rocks; i++) {
+        const spRocks = Math.round(spec.rocks * beltGpuScale);
+        const spMeshes = Math.round(spec.meshes * beltGpuScale);
+        const spDust = Math.round(spec.dust * beltGpuScale);
+        for (let i = 0; i < spRocks; i++) {
           const zf = sampleSpecPos(false);
           pushAsteroidParticle(_tmpVec3[0], _tmpVec3[1], _tmpVec3[2], refPc, spec.style, zf);
         }
-        for (let i = 0; i < spec.meshes; i++) {
+        for (let i = 0; i < spMeshes; i++) {
           const zf = sampleSpecPos(false);
           pushMeshBoulder(_tmpVec3[0], _tmpVec3[1], _tmpVec3[2], meshScalePc, spec.style, zf);
         }
-        for (let i = 0; i < spec.dust; i++) {
+        for (let i = 0; i < spDust; i++) {
           const zf = sampleSpecPos(true);
           const puffRadAu = span * (0.075 + rand() * 0.14);
           pushDustPuff(_tmpVec3[0], _tmpVec3[1], _tmpVec3[2], puffRadAu, 0.022 + rand() * 0.030, spec.style, zf);
@@ -2196,7 +2210,7 @@ function buildSystemAsteroidBelts(sys, lumSolar) {
     };
 
     // 1) Fine 3D sunlit micrometeoroid & silicate grains (same rocky grain particle shader as the asteroid belt)
-    const zGrainCount = sys.host === "Sol" ? 28000 : 15000;
+    const zGrainCount = Math.round((sys.host === "Sol" ? 28000 : 15000) * beltGpuScale);
     const zgPos = new Float32Array(zGrainCount * 3);
     const zgCol = new Float32Array(zGrainCount * 3);
     const zgMeta = new Float32Array(zGrainCount * 4);
@@ -2238,7 +2252,7 @@ function buildSystemAsteroidBelts(sys, lumSolar) {
     zodGroup.add(zgPts);
 
     // 2) 3D volumetric misty dust cloud particles enveloping the 3D sphere & oblate halo
-    const zDustCount = sys.host === "Sol" ? 16500 : 9000;
+    const zDustCount = Math.round((sys.host === "Sol" ? 16500 : 9000) * beltGpuScale);
     const zPos = new Float32Array(zDustCount * 3);
     const zCol = new Float32Array(zDustCount * 3);
     const zMeta = new Float32Array(zDustCount * 4);
@@ -2417,7 +2431,7 @@ function buildPlanetaryRingSystem(p, sys, aAu, lumSolar, starR, pRadius, tiltGro
     return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(6.2831853 * rand());
   };
 
-  const count = spec.count;
+  const count = Math.round(spec.count * (isConstrainedGPU ? 0.42 : 1.0));
   const pos = new Float32Array(count * 3);
   const col = new Float32Array(count * 3);
   const meta = new Float32Array(count * 4);

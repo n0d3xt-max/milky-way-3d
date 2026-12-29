@@ -1,6 +1,6 @@
 import * as THREE from "../vendor/three.module.min.js";
 import { SGR_A_GAL, SUN_GAL, mulberry32 } from "./constants.js";
-import { layers, state } from "./scene.js";
+import { isConstrainedGPU, layers, maxPixelRatio, state } from "./scene.js";
 
 // Gaia-observed S-shaped outer disk warp (R > 8.5 kpc, ~1.45 kpc amplitude at R ~ 16.5 kpc)
 function galacticWarpY(x, z) {
@@ -28,7 +28,7 @@ function makeGalacticCloudMaterial(blendingMode, sizeScale, baseAlpha, isDust = 
     depthWrite: false,
     blending: blendingMode,
     uniforms: {
-      uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
+      uPixelRatio: { value: maxPixelRatio },
       uSizeScale: { value: sizeScale },
       uBaseAlpha: { value: baseAlpha },
       uWavelength: { value: 0 }, // 0=Optical, 1=Near-IR, 2=H-alpha/Radio, 3=Gamma
@@ -121,8 +121,10 @@ export function buildNMSNebulaeAndCore() {
     return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
   };
 
-  // 1) True 3D Luminous Galactic Continuum + Boxy/Peanut Bar + CMZ + Asymmetric Arms (42,000 cloudlets)
-  const glowCount = 42000;
+  // 1) True 3D Luminous Galactic Continuum + Boxy/Peanut Bar + CMZ + Asymmetric Arms
+  const gpuScale = isConstrainedGPU ? 0.40 : 1.0;
+  const alphaComp = isConstrainedGPU ? 1.42 : 1.0;
+  const glowCount = Math.round(42000 * gpuScale);
   const gPos = new Float32Array(glowCount * 3);
   const gCol = new Float32Array(glowCount * 3);
   const gSize = new Float32Array(glowCount);
@@ -136,8 +138,9 @@ export function buildNMSNebulaeAndCore() {
     let x = 0, y = 0, z = 0;
     let rC = 1, gC = 1, bC = 1;
     let sz = 1.0;
+    const gFrac = i / glowCount;
 
-    if (i < 1200) {
+    if (gFrac < 1200 / 42000) {
       // Central Molecular Zone (CMZ, R ~ 250 pc dense ring around Sgr A*)
       const r = 60 + rand() * 220;
       const th = rand() * Math.PI * 2;
@@ -148,7 +151,7 @@ export function buildNMSNebulaeAndCore() {
       gC = 0.72;
       bC = 0.45;
       sz = 0.55 + rand() * 0.65;
-    } else if (i < 10500) {
+    } else if (gFrac < 10500 / 42000) {
       // Boxy / Peanut (X-shaped) Galactic Bar & Bulge (~3.6 kpc half-length, 27 deg)
       const bx = gauss() * 1650;
       const bz = gauss() * 640;
@@ -162,7 +165,7 @@ export function buildNMSNebulaeAndCore() {
       gC = 0.90 - 0.14 * cd;
       bC = 0.72 - 0.20 * cd;
       sz = 1.2 + rand() * 1.4;
-    } else if (i < 34500) {
+    } else if (gFrac < 34500 / 42000) {
       // Asymmetric Spiral Arms emerging from bar tips + Orion-Cygnus Spur
       if (i % 14 === 0) {
         // Orion-Cygnus Local Spur continuum
@@ -223,13 +226,13 @@ export function buildNMSNebulaeAndCore() {
   glowGeo.setAttribute("color", new THREE.BufferAttribute(gCol, 3));
   glowGeo.setAttribute("aSize", new THREE.BufferAttribute(gSize, 1));
   glowGeo.setAttribute("aSeed", new THREE.BufferAttribute(gSeed, 1));
-  const glowMat = makeGalacticCloudMaterial(THREE.AdditiveBlending, 1.0, 0.036, false);
+  const glowMat = makeGalacticCloudMaterial(THREE.AdditiveBlending, 1.0, 0.036 * alphaComp, false);
   const glowPts = new THREE.Points(glowGeo, glowMat);
   glowPts.renderOrder = 1;
   layers.nebulaClouds.add(glowPts);
 
-  // 2) True 3D Dark Absorbing Molecular Dust Lanes + Great Rift (45,000 cloudlets)
-  const dustCount = 45000;
+  // 2) True 3D Dark Absorbing Molecular Dust Lanes + Great Rift
+  const dustCount = Math.round(45000 * gpuScale);
   const dPos = new Float32Array(dustCount * 3);
   const dCol = new Float32Array(dustCount * 3);
   const dSize = new Float32Array(dustCount);
@@ -262,13 +265,13 @@ export function buildNMSNebulaeAndCore() {
   dustGeo.setAttribute("color", new THREE.BufferAttribute(dCol, 3));
   dustGeo.setAttribute("aSize", new THREE.BufferAttribute(dSize, 1));
   dustGeo.setAttribute("aSeed", new THREE.BufferAttribute(dSeed, 1));
-  const dustMat = makeGalacticCloudMaterial(THREE.NormalBlending, 0.85, 0.15, true);
+  const dustMat = makeGalacticCloudMaterial(THREE.NormalBlending, 0.85, 0.15 * alphaComp, true);
   const dustPts = new THREE.Points(dustGeo, dustMat);
   dustPts.renderOrder = 2;
   layers.nebulaClouds.add(dustPts);
 
   // 3) Fermi Bubbles (±10 kpc gamma-ray / X-ray bipolar lobes above & below Sgr A*)
-  const fbCount = 6000;
+  const fbCount = Math.round(6000 * gpuScale);
   const fbPos = new Float32Array(fbCount * 3);
   const fbCol = new Float32Array(fbCount * 3);
   const fbSize = new Float32Array(fbCount);
@@ -305,7 +308,7 @@ export function buildNMSNebulaeAndCore() {
 
 export function buildMilkyWayStructure() {
   const rand = mulberry32(42069);
-  const count = 650000;
+  const count = isConstrainedGPU ? 220000 : 650000;
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
@@ -324,8 +327,9 @@ export function buildMilkyWayStructure() {
     let x = 0, y = 0, z = 0;
     let rCol = 1, gCol = 1, bCol = 1;
     let sz = 1.0;
+    const sFrac = i / count;
 
-    if (i < 115000) {
+    if (sFrac < 115000 / 650000) {
       // Boxy/Peanut Galactic Bar & Elliptical Bulge
       const bx = gauss() * 1600;
       const bz = gauss() * 620;
@@ -339,7 +343,7 @@ export function buildMilkyWayStructure() {
       gCol = 0.89 - 0.14 * Math.min(1, coreDist);
       bCol = 0.70 - 0.18 * Math.min(1, coreDist);
       sz = 1.2 + rand() * 1.6;
-    } else if (i < 515000) {
+    } else if (sFrac < 515000 / 650000) {
       // Asymmetric Spiral Arms (2 major, 2 secondary) + S-curve warp
       const armIndex = pickArmIndex(rand);
       const isMajor = armIndex < 2;
@@ -368,7 +372,7 @@ export function buildMilkyWayStructure() {
         bCol = (0.78 + 0.20 * t) * amp;
         sz = 0.80 + rand() * 1.30;
       }
-    } else if (i < 570000) {
+    } else if (sFrac < 570000 / 650000) {
       // Smooth Thin + Thick Disk (h_z ~ 900 pc for thick disk stars)
       const isThick = i % 3 === 0;
       const r = 1800 + Math.pow(rand(), 0.68) * 14200;
@@ -381,7 +385,7 @@ export function buildMilkyWayStructure() {
       gCol = isThick ? 0.78 : 0.84 - 0.06 * t;
       bCol = isThick ? 0.58 : 0.78 + 0.16 * t;
       sz = 0.75 + rand() * 1.05;
-    } else if (i < 610000) {
+    } else if (sFrac < 610000 / 650000) {
       // Local Orion-Cygnus Spur (around Sol)
       const t = (rand() - 0.45) * 4800;
       const r = 8178 + t * 0.28;

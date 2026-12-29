@@ -14,15 +14,21 @@ if (isWallpaper) {
 // Floating origin in Galactocentric parsecs (keeps WebGL camera near (0,0,0) when zoomed in)
 export const origin64 = new THREE.Vector3(0.0, 0.0, 0.0);
 
+// Hardware-capability budget tier for mobile / low-memory GPUs (no UA sniffing)
+export const isConstrainedGPU =
+  window.matchMedia("(max-width: 900px) and (pointer: coarse)").matches ||
+  (typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 4);
+export const maxPixelRatio = Math.min(window.devicePixelRatio || 1, isConstrainedGPU ? 1.35 : 2);
+
 export const canvas = document.getElementById("galaxy-canvas");
 export const renderer = new THREE.WebGLRenderer({
   canvas,
-  antialias: true,
+  antialias: !isConstrainedGPU,
   alpha: false,
   logarithmicDepthBuffer: true,
   powerPreference: "high-performance",
 });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(maxPixelRatio);
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setClearColor(0x000000, 1);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -32,16 +38,17 @@ export const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
 export const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 260000);
 
-// HDR Bloom Post-Processing Pipeline
+// HDR Bloom Post-Processing Pipeline (disable offscreen 4x MSAA resolve on tiled mobile GPUs to save VRAM & bandwidth)
 const renderTarget = new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, {
   type: THREE.HalfFloatType,
-  samples: 4,
+  samples: isConstrainedGPU ? 0 : 4,
 });
 export const composer = new EffectComposer(renderer, renderTarget);
-composer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+composer.setPixelRatio(maxPixelRatio);
 composer.addPass(new RenderPass(scene, camera));
+const bloomScale = isConstrainedGPU ? 0.5 : 1.0;
 export const bloomPass = new UnrealBloomPass(
-  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  new THREE.Vector2(Math.round(window.innerWidth * bloomScale), Math.round(window.innerHeight * bloomScale)),
   0.38, // strength
   0.50, // radius
   0.85  // threshold (only bright stars, core & solar flares bloom)

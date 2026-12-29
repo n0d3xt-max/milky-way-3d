@@ -16,14 +16,34 @@
   padding: 0;
 }
 
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
 html, body {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
   background: #000000;
   color: var(--text);
   font-family: var(--font-sans);
+}
+
+button, [role="button"], .btn, .legend-btn, .search-item, .neb-item {
+  touch-action: manipulation;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.sky-label, .group-label, .legend-title, .brand, #galaxy-canvas {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 #galaxy-canvas {
@@ -32,6 +52,7 @@ html, body {
   width: 100%;
   height: 100%;
   display: block;
+  touch-action: none;
 }
 
 #labels-layer {
@@ -114,14 +135,14 @@ body.wallpaper-mode .sky-label {
 
 .hud-top-left {
   position: fixed;
-  top: 18px;
-  left: 18px;
+  top: calc(18px + env(safe-area-inset-top, 0px));
+  left: calc(18px + env(safe-area-inset-left, 0px));
   z-index: 10;
   display: flex;
   flex-direction: column;
   gap: 10px;
   width: 350px;
-  max-width: calc(100vw - 36px);
+  max-width: calc(100vw - 36px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
 }
 
 .brand {
@@ -185,6 +206,7 @@ body.wallpaper-mode .sky-label {
   right: 0;
   max-height: 270px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: rgba(10, 8, 22, 0.95);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -200,10 +222,17 @@ body.wallpaper-mode .sky-label {
   cursor: pointer;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   font-size: 12px;
+  transition: background 120ms ease-out, transform 120ms ease-out;
 }
 
-.search-item:hover {
-  background: rgba(56, 189, 248, 0.14);
+.search-item:active {
+  background: rgba(56, 189, 248, 0.2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .search-item:hover {
+    background: rgba(56, 189, 248, 0.14);
+  }
 }
 
 .search-item .tag {
@@ -224,13 +253,13 @@ body.wallpaper-mode .sky-label {
 
 .hud-bottom-left {
   position: fixed;
-  bottom: 18px;
-  left: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  left: calc(18px + env(safe-area-inset-left, 0px));
   z-index: 10;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-width: calc(100vw - 365px);
+  max-width: calc(100vw - 365px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
   padding: 11px 14px;
   background: var(--panel);
   border: 1px solid var(--border);
@@ -269,12 +298,19 @@ body.wallpaper-mode .sky-label {
   color: var(--muted);
   font-size: 11.5px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), background 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
 }
 
-.btn:hover {
-  color: var(--text);
-  border-color: rgba(255, 255, 255, 0.3);
+.btn:active, .legend-btn:active {
+  transform: scale(0.96);
+  background: rgba(56, 189, 248, 0.22);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    color: var(--text);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
 }
 
 .btn.active {
@@ -285,8 +321,8 @@ body.wallpaper-mode .sky-label {
 
 .hud-legend {
   position: fixed;
-  bottom: 18px;
-  right: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  right: calc(18px + env(safe-area-inset-right, 0px));
   z-index: 10;
   width: 315px;
   padding: 11px 13px;
@@ -345,8 +381,8 @@ body.wallpaper-mode .sky-label {
 
 .inspector {
   position: fixed;
-  top: 18px;
-  right: 18px;
+  top: calc(18px + env(safe-area-inset-top, 0px));
+  right: calc(18px + env(safe-area-inset-right, 0px));
   z-index: 15;
   width: 310px;
   padding: 16px;
@@ -358,12 +394,14 @@ body.wallpaper-mode .sky-label {
 
 .inspector-close {
   position: absolute;
-  top: 10px;
-  right: 12px;
+  top: 8px;
+  right: 10px;
+  min-width: 32px;
+  min-height: 32px;
   background: none;
   border: none;
   color: var(--muted);
-  font-size: 18px;
+  font-size: 20px;
   cursor: pointer;
 }
 
@@ -436,16 +474,18 @@ body.wallpaper-mode .sky-label {
 }
 
 .inspector-action-btn {
-  width: 100%;
+  flex: 1;
   text-align: center;
   color: var(--text);
   background: rgba(56, 189, 248, 0.14);
   border-color: rgba(56, 189, 248, 0.45);
 }
 
-.inspector-action-btn:hover {
-  background: rgba(56, 189, 248, 0.24);
-  border-color: rgba(56, 189, 248, 0.75);
+@media (hover: hover) and (pointer: fine) {
+  .inspector-action-btn:hover {
+    background: rgba(56, 189, 248, 0.24);
+    border-color: rgba(56, 189, 248, 0.75);
+  }
 }
 
 .hidden {
@@ -539,11 +579,11 @@ body.wallpaper-mode .sky-label {
 /* All Nebulae List Panel */
 .nebula-panel {
   position: fixed;
-  top: 18px;
-  right: 18px;
+  top: calc(18px + env(safe-area-inset-top, 0px));
+  right: calc(18px + env(safe-area-inset-right, 0px));
   z-index: 15;
   width: 330px;
-  max-height: calc(100vh - 220px);
+  max-height: calc(100dvh - 220px);
   padding: 14px 16px;
   background: var(--panel);
   border: 1px solid var(--border);
@@ -575,6 +615,7 @@ body.wallpaper-mode .sky-label {
   flex-direction: column;
   gap: 6px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding-right: 4px;
 }
 
@@ -590,12 +631,19 @@ body.wallpaper-mode .sky-label {
   color: var(--text);
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), border-color 120ms ease-out, background 120ms ease-out;
 }
 
-.neb-item:hover {
-  border-color: rgba(56, 189, 248, 0.45);
-  background: rgba(20, 28, 48, 0.78);
+.neb-item:active {
+  transform: scale(0.98);
+  background: rgba(20, 28, 48, 0.88);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .neb-item:hover {
+    border-color: rgba(56, 189, 248, 0.45);
+    background: rgba(20, 28, 48, 0.78);
+  }
 }
 
 .neb-item.active {
@@ -696,4 +744,130 @@ body.wallpaper-mode .sky-label {
   border-radius: 6px;
   background: rgba(6, 10, 20, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Prevent iOS Safari input auto-zoom (< 16px) on touch devices without disabling pinch-zoom */
+@media (pointer: coarse) {
+  input, textarea, select, #search-input, .neb-select {
+    font-size: 16px;
+  }
+  .btn {
+    padding: 8px 12px;
+    min-height: 36px;
+  }
+  .legend-btn {
+    padding: 7px 9px;
+    min-height: 36px;
+  }
+  .search-item {
+    padding: 11px 12px;
+    font-size: 13.5px;
+  }
+}
+
+.mobile-hud-dock {
+  display: none;
+}
+
+/* Responsive Mobile & Small-Tablet Bottom-Sheet Layout */
+@media (max-width: 860px) {
+  .hud-top-left {
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    width: auto;
+    max-width: none;
+    gap: 7px;
+  }
+
+  .brand {
+    padding: 8px 11px;
+  }
+
+  .brand h1 {
+    font-size: 11.5px;
+  }
+
+  .brand p {
+    font-size: 9.5px;
+  }
+
+  #search-input {
+    padding: 8px 11px;
+  }
+
+  .mobile-hud-dock {
+    position: fixed;
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 18;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    padding: 7px;
+    background: rgba(10, 8, 22, 0.88);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    backdrop-filter: blur(16px);
+  }
+
+  .mobile-hud-dock .btn {
+    padding: 9px 6px;
+    min-height: 38px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .hud-bottom-left,
+  .hud-legend {
+    display: none;
+    top: auto;
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: none;
+    max-height: 52dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 17;
+    background: rgba(10, 8, 22, 0.92);
+    border-radius: 10px;
+  }
+
+  .hud-bottom-left.mobile-open {
+    display: flex;
+  }
+
+  .hud-legend.mobile-open {
+    display: block;
+  }
+
+  .control-group {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .group-label {
+    width: auto;
+    padding-top: 2px;
+  }
+
+  .inspector,
+  .nebula-lab,
+  .nebula-panel,
+  .astro-panel {
+    top: auto;
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-height: 54dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 19;
+    background: rgba(10, 8, 22, 0.93);
+    border-radius: 10px;
+  }
 }
