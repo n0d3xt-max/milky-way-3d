@@ -575,6 +575,7 @@ export function initUI() {
       }
     });
   };
+  syncMarkerLayerVisibility();
 
   document.querySelectorAll("[data-layer]").forEach((btn) => {
     btn.addEventListener("click", () => {

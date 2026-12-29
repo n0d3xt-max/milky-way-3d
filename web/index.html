@@ -9,18 +9,18 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Milky Way 3D — No Man's Sky Edition</title>
-  <link rel="stylesheet" href="./style.css?v=20261230b" />
+  <link rel="stylesheet" href="./style.css?v=20261230c" />
   <script type="importmap">
     {
       "imports": {
-        "./js/constants.js": "./js/constants.js?v=20261230b",
-        "./js/scene.js": "./js/scene.js?v=20261230b",
-        "./js/textures.js": "./js/textures.js?v=20261230b",
-        "./js/shaders.js": "./js/shaders.js?v=20261230b",
-        "./js/galaxy.js": "./js/galaxy.js?v=20261230b",
-        "./js/catalogs.js": "./js/catalogs.js?v=20261230b",
-        "./js/orrery.js": "./js/orrery.js?v=20261230b",
-        "./js/ui.js": "./js/ui.js?v=20261230b"
+        "./js/constants.js": "./js/constants.js?v=20261230c",
+        "./js/scene.js": "./js/scene.js?v=20261230c",
+        "./js/textures.js": "./js/textures.js?v=20261230c",
+        "./js/shaders.js": "./js/shaders.js?v=20261230c",
+        "./js/galaxy.js": "./js/galaxy.js?v=20261230c",
+        "./js/catalogs.js": "./js/catalogs.js?v=20261230c",
+        "./js/orrery.js": "./js/orrery.js?v=20261230c",
+        "./js/ui.js": "./js/ui.js?v=20261230c"
       }
     }
   </script>
@@ -81,9 +81,9 @@
         <button class="btn toggle active" data-layer="arms">Spiral Arms</button>
         <button class="btn toggle active" data-layer="grid">Grid</button>
         <button class="btn toggle active" data-layer="labels">Labels</button>
-        <button class="btn toggle active" data-layer="markers" title="Toggle ring and icon markers while keeping objects">Markers</button>
+        <button class="btn toggle" data-layer="markers" title="Toggle ring and icon markers while keeping objects">Markers</button>
         <button class="btn toggle active" data-layer="orbits" title="Toggle planetary, moon, and stellar orbital trajectories">Orbits</button>
-        <button class="btn toggle active" data-layer="habitableZones" title="Toggle circumstellar habitable (green) zones">Habitable Zone</button>
+        <button class="btn toggle" data-layer="habitableZones" title="Toggle circumstellar habitable (green) zones">Habitable Zone</button>
         <button class="btn" id="btn-nebula-list">Nebula List</button>
         <button class="btn" id="btn-nebula-lab">Nebula Lab</button>
         <button class="btn" id="btn-astro-lab">Astro Lab</button>
@@ -93,7 +93,7 @@
       <span class="group-label">PHYSICS</span>
       <div class="btn-row">
         <button class="btn toggle active" data-layer="zodiacalDust" title="Toggle 3D spherical F-corona &amp; oblate cometary/Poynting–Robertson Zodiacal Light particle cloud">Zodiacal Light</button>
-        <button class="btn toggle" data-layer="eclipticTilt" title="Tilt Solar System ecliptic 60.2° to true North Ecliptic Pole (l=96.4°, b=+29.8°) relative to Milky Way disk">60.2° Ecliptic</button>
+        <button class="btn toggle active" data-layer="eclipticTilt" title="Tilt Solar System ecliptic 60.2° to true North Ecliptic Pole (l=96.4°, b=+29.8°) relative to Milky Way disk">60.2° Ecliptic</button>
         <button class="btn toggle" data-layer="strictOptical" title="Switch belts from Enhanced / IR telescope visibility to Strict Optical 1/r² flux, tenuous dust τ, and true rock angular scale">Strict Optical</button>
       </div>
     </div>
@@ -202,6 +202,6 @@
     </div>
   </aside>
 
-  <script type="module" src="./app.js?v=20261230b"></script>
+  <script type="module" src="./app.js?v=20261230c"></script>
 </body>
 </html>

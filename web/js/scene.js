@@ -101,11 +101,11 @@ export const layers = {
     cluster: new THREE.Group(),
   },
   labels: true,
-  markers: true,
+  markers: false,
   orbits: true,
-  habitableZones: true,
+  habitableZones: false,
   zodiacalDust: true,
-  eclipticTilt: false,
+  eclipticTilt: true,
   strictOptical: false,
 };
 galaxyRoot.add(
